@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Node
+node_modules/
+frontend/dist/
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+# Local Claude settings
+.claude/settings.local.json

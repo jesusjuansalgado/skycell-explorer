@@ -1,0 +1,13 @@
+services:
+  db:
+    build: ./db
+    image: skycell-explorer-db:18
+    environment:
+      POSTGRES_USER: skycell
+      POSTGRES_PASSWORD: ${SKYEXPLORER_DB_PASSWORD:?export SKYEXPLORER_DB_PASSWORD first}
+      POSTGRES_DB: skyexplorer
+    ports: ["127.0.0.1:55432:5432"]   # local only
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "work_mem=64MB", "-c", "max_parallel_workers_per_gather=2"]
+    volumes: ["dbdata:/var/lib/postgresql"]
+volumes:
+  dbdata:
