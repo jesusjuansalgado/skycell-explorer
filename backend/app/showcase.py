@@ -417,6 +417,27 @@ SHOWCASES: list[dict] = [
         },
         "notes": {"skycell": "An estimate from the statistics (README: within ~3–6% for regions holding >100k rows)."},
     },
+    {
+        "id": "count_exact",
+        "category": "Sky statistics",
+        "title": "How many sources in a 3° view, exactly?",
+        "summary": "The same 3° view as the estimate, counted row by row on every engine.",
+        "why": "When the number must be exact, skycell counts like the others: COUNT(*) over ADQL's "
+               "CONTAINS, planned as its SkycellCone scan. On a plain cone the three engines tie, "
+               "a few milliseconds for about 63,000 rows, and agree to the row. Compare with the "
+               "estimate above: within a few per cent, in a fraction of a millisecond, and its cost "
+               "does not grow with the number of rows.",
+        "focus": [266.4, -29.2, 8.0],
+        "sql": {
+            "skycell": "SELECT count(*) AS sources_exact FROM sources\n"
+                       "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 266.4, -29.2, 3))",
+            "pgsphere": "SELECT count(*) AS sources_exact FROM sources\n"
+                        "WHERE pos <@ scircle(spoint(radians(266.4), radians(-29.2)), radians(3))",
+            "q3c": "SELECT count(*) AS sources_exact FROM sources\n"
+                   "WHERE q3c_radial_query(ra, dec, 266.4, -29.2, 3)",
+        },
+        "notes": {},
+    },
 ]
 
 

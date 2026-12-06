@@ -52,7 +52,7 @@ They are grouped by theme:
 - **Polygons:** convex, non-convex.
 - **Composite search regions:** annulus, field less star masks, five ORed circles (skycell folds them into one region), MOC.
 - **Stored footprints:** which observations saw a source under a coronagraph mask, a field in a CCD gap, a circle across two mosaic beams, sources on an eight-detector camera, true exposed area.
-- **Statistics:** `skycell_count_estimate`.
+- **Statistics:** `skycell_count_estimate`, and the exact count it approximates.
 
 Each one says what pgSphere or Q3C must give up to answer it. The queries are in
 `backend/app/showcase.py`, and a new entry appears in the UI as it is. **Free ADQL** runs
