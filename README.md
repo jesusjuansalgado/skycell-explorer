@@ -59,8 +59,9 @@ Each one says what pgSphere or Q3C must give up to answer it. The queries are in
 your own query through skycell's reference translator (vendored from the repo, MIT), for
 skycell and for the pgSphere + Q3C pair.
 
-Timings are the median `EXPLAIN ANALYZE` (planning + execution) of three warm runs on your
-machine. They show the trend, not benchmark-grade numbers: see skycell's `bench/` for those.
+Timings are the median `EXPLAIN ANALYZE` (planning + execution) of warm runs on your
+machine: at least three, up to nine for sub-millisecond queries, and a single run for
+showcases that take seconds. They show the trend, not benchmark-grade numbers: see skycell's `bench/` for those.
 Queries run in read-only transactions with a 60 s timeout. This is a local demo with
 demo credentials: don't expose it.
 

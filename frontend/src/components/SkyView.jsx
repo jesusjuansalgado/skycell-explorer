@@ -337,7 +337,11 @@ export default function SkyView({
     return () => ro.disconnect()
   }, [redraw])
 
-  const notify = useCallback(() => { onView?.({ ...view.current }); setTick((t) => t + 1) }, [onView])
+  const notify = useCallback(() => {
+    const { w, h } = size.current
+    onView?.({ ...view.current, aspect: Math.hypot(w, h) / Math.max(1, Math.min(w, h)) })
+    setTick((t) => t + 1)
+  }, [onView])
 
   // Fly to a showcase's field.
   useEffect(() => {

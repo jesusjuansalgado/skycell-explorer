@@ -105,12 +105,20 @@ def sky_cone(ra: float, dec: float, r: float, limit: int = 40_000):
     """Every source of a small field, for the zoomed-in view: itself a skycell cone search."""
     r = min(r, 6.0)
     with db.conn() as c:
+        # A crowded field holds more than `limit` rows. A plain LIMIT would keep the first rows in
+        # index (HEALPix) order, filling some cells and leaving others empty, so sample uniformly
+        # instead, at the rate skycell's own estimate for the cone suggests.
+        est = c.execute(
+            "SELECT skycell_count_estimate('sc.sources', CIRCLE('ICRS', %s, %s, %s))", (ra, dec, r)
+        ).fetchone()[0] or 0
+        frac = min(1.0, limit / est) if est > 0 else 1.0
         rows = c.execute(
             "SELECT ra, dec, mag FROM sources "
-            "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', %s, %s, %s)) LIMIT %s",
-            (ra, dec, r, limit),
+            "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', %s, %s, %s)) AND random() < %s LIMIT %s",
+            (ra, dec, r, frac, int(limit * 1.3)),
         ).fetchall()
-    return {"ra": ra, "dec": dec, "r": r, "data": [round(v, 6) for row in rows for v in (row[0], row[1], row[2] or 0)]}
+    return {"ra": ra, "dec": dec, "r": r, "fraction": frac,
+            "data": [round(v, 6) for row in rows for v in (row[0], row[1], row[2] or 0)]}
 
 
 @app.get("/api/sky/targets")

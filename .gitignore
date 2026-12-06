@@ -11,3 +11,6 @@ frontend/dist/
 .vscode/
 # Local Claude settings
 .claude/settings.local.json
+
+# Local secrets (database password for the launch config)
+.env

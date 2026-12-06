@@ -51,11 +51,11 @@ export default function App() {
 
   const current = useMemo(() => showcases.find((s) => s.id === selected), [showcases, selected])
 
-  const run = useCallback(async (sqlMap, key, overlaySql) => {
+  const run = useCallback(async (sqlMap, key, overlaySql, repeats) => {
     setRunning(true); setError(null)
     try {
       const todo = Object.fromEntries(Object.entries(sqlMap).filter(([, v]) => v))
-      const [res, ov] = await Promise.all([api.compare(todo, key), overlaySql ? api.overlay(overlaySql) : null])
+      const [res, ov] = await Promise.all([api.compare(todo, key, repeats), overlaySql ? api.overlay(overlaySql) : null])
       setResults(res)
       if (ov) setOverlay(ov)
     } catch (e) { setError(e.message) } finally { setRunning(false) }
@@ -68,7 +68,7 @@ export default function App() {
     if (s.focus) setFocus([...s.focus])
     const stored = s.category.startsWith('Stored')
     setLayers((l) => ({ ...l, targets: s.id === 'xmatch', hulls: stored, footprints: stored || l.footprints }))
-    run(s.sql, s.key, s.sql.skycell)
+    run(s.sql, s.key, s.sql.skycell, s.repeats)
   }, [run])
 
   const selectFree = useCallback(() => {
@@ -89,17 +89,18 @@ export default function App() {
 
   const runCurrent = useCallback(() => {
     if (selected === 'free') return run(sqls, null, adql)
-    return run(sqls, current?.key, sqls.skycell || Object.values(sqls).find(Boolean))
+    return run(sqls, current?.key, sqls.skycell || Object.values(sqls).find(Boolean), current?.repeats)
   }, [selected, sqls, current, adql, run])
 
   // Dense catalogue for small fields: fetched with a skycell cone as the view settles.
   const coneReq = useRef(0)
   const onView = useCallback((v) => {
     if (v.fov >= 6) return
-    const r = Math.min(6, v.fov * 1.3)
+    // the window's corners, not just its shorter half-width (v.aspect = half-diagonal / half-short-side)
+    const r = Math.min(6, v.fov * (v.aspect || 1.8) * 1.05)
     if (coneSources) {
       const d = Math.hypot((v.ra - coneSources.ra) * Math.cos(v.dec * Math.PI / 180), v.dec - coneSources.dec)
-      if (d + v.fov <= coneSources.r && coneSources.r < v.fov * 4) return
+      if (d + v.fov * (v.aspect || 1.8) <= coneSources.r && coneSources.r < v.fov * 6) return
     }
     const id = ++coneReq.current
     fetchCone(v.ra.toFixed(5), v.dec.toFixed(5), r.toFixed(5)).then((c) => { if (id === coneReq.current) setConeSources(c) })

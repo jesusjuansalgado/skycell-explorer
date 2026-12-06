@@ -38,6 +38,8 @@ MAX_TABLE_ROWS = 500
 MAX_POINTS = 25_000
 MAX_KEYS = 250_000
 STATEMENT_TIMEOUT_MS = 60_000
+FAST_RUNS = 9            # timed runs for a fast query ...
+FAST_BUDGET_MS = 200.0   # ... unless they add up to this first
 
 pool = ConnectionPool(
     DSN, min_size=1, max_size=6, open=False,
@@ -90,18 +92,28 @@ def run_query(engine: str, sql: str, repeats: int = 3, key: str | None = None) -
             c.execute("SET TRANSACTION READ ONLY")
             c.execute(f"SET LOCAL statement_timeout = {STATEMENT_TIMEOUT_MS}")
             # Timing: the first run warms the cache, the median of the rest is reported.
+            # repeats=1 (queries that take seconds) times a single run, with no warm-up.
+            # Fast queries get more runs (up to FAST_RUNS within FAST_BUDGET_MS): sub-millisecond
+            # timings jitter by tenths of a millisecond, so a median of three can mislead.
             exec_ms, plan_ms, plan_json = [], [], None
-            for i in range(repeats + 1):
+            warmup = 1 if repeats > 1 else 0
+            i, spent = 0, 0.0
+            while True:
                 cur = c.execute(f"EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) {sql}")
                 doc = cur.fetchone()[0]
                 doc = doc[0] if isinstance(doc, list) else json.loads(doc)[0]
-                if i > 0:
+                if i >= warmup:
                     exec_ms.append(doc["Execution Time"])
                     plan_ms.append(doc["Planning Time"])
+                    spent += doc["Execution Time"] + doc["Planning Time"]
                 plan_json = doc
-            text_plan = "\n".join(
-                r[0] for r in c.execute(f"EXPLAIN (ANALYZE, TIMING OFF, COSTS OFF) {sql}").fetchall()
-            )
+                i += 1
+                runs = len(exec_ms)
+                if runs >= repeats and (repeats == 1 or runs >= FAST_RUNS or spent >= FAST_BUDGET_MS):
+                    break
+            # The text plan, without running the query again when it is slow.
+            explain = "EXPLAIN (ANALYZE, TIMING OFF, COSTS OFF)" if warmup else "EXPLAIN (COSTS OFF)"
+            text_plan = "\n".join(r[0] for r in c.execute(f"{explain} {sql}").fetchall())
             t0 = time.perf_counter()
             cur = c.execute(sql)
             cols = [d.name for d in cur.description]

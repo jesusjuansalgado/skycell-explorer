@@ -62,17 +62,18 @@ SHOWCASES: list[dict] = [
         "id": "cone",
         "category": "Baseline: what every index does",
         "title": "Cone search",
-        "summary": "Sources within 15′ of the Galactic centre field.",
+        "summary": "Sources within 3° of l = 30°, b = 0° on the Galactic plane: smooth density, about 3,000 sources.",
         "why": "All three engines answer it. skycell plans ADQL's CONTAINS(POINT, CIRCLE) = 1 "
                "as written, through its own SkycellCone scan, with a covering chosen by cost from the "
-               "local density.",
-        "focus": [266.4, -29.2, 1.2],
+               "local density. On cones of a few hundred rows skycell and pgSphere tie (about 0.1 ms) "
+               "on this 1M-row catalogue; Q3C is slower at every size.",
+        "focus": [281.52, -2.61, 7.0],
         "sql": {
             "skycell": "SELECT id, ra, dec, mag FROM sources\n"
-                       "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 266.4, -29.2, 0.25))",
+                       "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 281.52, -2.61, 3))",
             "pgsphere": "SELECT id, ra, dec, mag FROM sources\n"
-                        "WHERE pos <@ scircle(spoint(radians(266.4), radians(-29.2)), radians(0.25))",
-            "q3c": "SELECT id, ra, dec, mag FROM sources\nWHERE q3c_radial_query(ra, dec, 266.4, -29.2, 0.25)",
+                        "WHERE pos <@ scircle(spoint(radians(281.52), radians(-2.61)), radians(3))",
+            "q3c": "SELECT id, ra, dec, mag FROM sources\nWHERE q3c_radial_query(ra, dec, 281.52, -2.61, 3)",
         },
         "notes": {},
     },
@@ -98,6 +99,41 @@ SHOWCASES: list[dict] = [
                    "FROM targets t\nJOIN sources s ON q3c_join(t.ra, t.dec, s.ra, s.dec, 1.0/3600)",
         },
         "notes": {},
+    },
+    {
+        "id": "xmatch_distance",
+        "category": "Baseline: what every index does",
+        "title": "Cross-match written with DISTANCE",
+        "summary": "The 1″ cross-match written as ADQL users often write it, DISTANCE(…) < r, for the "
+                   "14 targets in a 9′ field in Orion.",
+        "why": "skycell plans DISTANCE(p1, p2) < r as a cone round each target (SkycellCone) and keeps the "
+               "comparison as the exact test. To pgSphere and Q3C a distance compared with a number is not "
+               "an operator their indexes serve, so every target is compared with every source: 1M "
+               "comparisons per target, about 10 minutes for all 5,000 targets. Write 1./3600, not 1/3600: "
+               "in SQL that is integer division and equals 0.",
+        "focus": [83.82, -5.39, 0.3],
+        "repeats": 1,
+        "sql": {
+            "skycell": "SELECT t.id AS target_id, c.id, c.ra, c.dec,\n"
+                       "       DISTANCE(POINT('ICRS', t.ra, t.dec), POINT('ICRS', c.ra, c.dec)) * 3600 AS sep_arcsec\n"
+                       "FROM targets t\nJOIN sources c\n"
+                       "  ON DISTANCE(POINT('ICRS', c.ra, c.dec), POINT('ICRS', t.ra, t.dec)) < 1./3600\n"
+                       "WHERE 1 = CONTAINS(POINT('ICRS', t.ra, t.dec), CIRCLE('ICRS', 83.82, -5.39, 0.15))",
+            "pgsphere": "SELECT t.id AS target_id, c.id, c.ra, c.dec,\n"
+                        "       degrees(c.pos <-> t.pos) * 3600 AS sep_arcsec\n"
+                        "FROM targets t\nJOIN sources c ON (c.pos <-> t.pos) < radians(1./3600)\n"
+                        "WHERE t.pos <@ scircle(spoint(radians(83.82), radians(-5.39)), radians(0.15))",
+            "q3c": "SELECT t.id AS target_id, c.id, c.ra, c.dec,\n"
+                   "       q3c_dist(t.ra, t.dec, c.ra, c.dec) * 3600 AS sep_arcsec\n"
+                   "FROM targets t\nJOIN sources c ON q3c_dist(c.ra, c.dec, t.ra, t.dec) < 1./3600\n"
+                   "WHERE q3c_radial_query(t.ra, t.dec, 83.82, -5.39, 0.15)",
+        },
+        "notes": {
+            "pgsphere": "Not indexed: a distance compared with a number. Written as c.pos <@ scircle(t.pos, r) "
+                        "the GiST index serves it (about 0.14 s for all 5,000 targets).",
+            "q3c": "What the reference ADQL translator emits for DISTANCE < r; q3c_dist is a plain function. "
+                   "q3c_join(…) AND q3c_dist(…) < r gives the same pairs through the index (about 0.3 s for all 5,000).",
+        },
     },
     {
         "id": "knn",

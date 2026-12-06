@@ -203,6 +203,8 @@ def _load_regions(rows: list[tuple[str, str, str, str]]) -> dict:
             except Exception as e:  # noqa: BLE001 -- report and skip a malformed footprint
                 rejected.append({"obs_id": obs_id, "error": str(e).splitlines()[0]})
         c.execute("CREATE INDEX regions_gist ON sc.regions USING gist (s_region)")
+        # LIKE 'prefix%' on obs_id: a plain B-tree cannot serve it under a non-C collation.
+        c.execute("CREATE INDEX regions_obs_id_prefix ON sc.regions (obs_id text_pattern_ops)")
         c.execute("ANALYZE sc.regions")
         canonical = c.execute("SELECT obs_id, kind, s_region::text, source_stcs FROM sc.regions").fetchall()
 
@@ -230,6 +232,8 @@ def _load_regions(rows: list[tuple[str, str, str, str]]) -> dict:
             for r in piece_rows:
                 cp.write_row(r)
         c.execute("CREATE INDEX ON legacy.regions USING gist (s_region)")
+        c.execute("CREATE INDEX ON legacy.regions (obs_id text_pattern_ops)")
+        c.execute("CREATE INDEX ON legacy.region_pieces (obs_id text_pattern_ops)")
         c.execute("CREATE INDEX ON legacy.region_pieces USING gist (circ)")
         c.execute("CREATE INDEX ON legacy.region_pieces USING gist (poly)")
         c.execute("ANALYZE legacy.regions")

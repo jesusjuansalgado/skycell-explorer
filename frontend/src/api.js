@@ -23,7 +23,7 @@ export const api = {
   sources: (n = 60000) => call(`/sky/sources?n=${n}`),
   targets: () => call('/sky/targets'),
   regions: () => call('/sky/regions'),
-  compare: (sql, key) => call('/compare', { method: 'POST', body: { sql, key } }),
+  compare: (sql, key, repeats = 3) => call('/compare', { method: 'POST', body: { sql, key, repeats } }),
   overlay: (sql) => call('/overlay', { method: 'POST', body: { adql: sql } }),
   translate: (adql) => call('/translate', { method: 'POST', body: { adql } }),
   generate: (sources, regions, seed) => call('/load/generate', { method: 'POST', body: { sources, regions, seed } }),
