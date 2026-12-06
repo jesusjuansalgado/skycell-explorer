@@ -63,3 +63,8 @@ Timings are the median `EXPLAIN ANALYZE` (planning + execution) of three warm ru
 machine. They show the trend, not benchmark-grade numbers: see skycell's `bench/` for those.
 Queries run in read-only transactions with a 60 s timeout. This is a local demo with
 demo credentials: don't expose it.
+
+## Licence
+
+MIT, as skycell itself; see [LICENSE](LICENSE). `backend/app/adql_geometry.py` is vendored
+from skycell's `adql_geometry/python` under the same licence.
