@@ -10,7 +10,7 @@ row-by-row agreement. The sky shows:
 - what each engine returned. Rows another engine gets wrong are red (extra) or amber (missed).
 
 ```
-db/        Postgres 18 + skycell (built from source) + pgSphere 1.5 + Q3C 2.0
+db/        Postgres 18 + skycell v0.60 (built from source) + pgSphere 1.5 + Q3C 2.0
 backend/   FastAPI (uv): loaders, query runner, showcase queries, ADQL translation
 frontend/  React + Vite: canvas sky (d3-geo, globe / Mollweide), CodeMirror SQL, comparison panels
 ```

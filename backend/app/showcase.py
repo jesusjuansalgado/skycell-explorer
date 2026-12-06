@@ -378,8 +378,10 @@ SHOWCASES: list[dict] = [
         "category": "Stored footprints (ObsCore s_region)",
         "title": "The sky each observation really exposed",
         "summary": "AREA of the hero footprints: gaps, masks and overlaps accounted for.",
-        "why": "skycell integrates the AREA of a composite over cells (to ~10⁻³). A hull overstates "
-               "every footprint with gaps or holes; summing pieces double-counts overlapping beams.",
+        "why": "skycell computes the AREA of a composite exactly, from its set operations and its "
+               "boundary, in microseconds; only a MOC among overlapping pieces, or a region larger than "
+               "a hemisphere, is integrated over cells (to 2·10⁻⁴). A hull overstates every footprint "
+               "with gaps or holes; summing pieces double-counts overlapping beams.",
         "focus": None,
         "key": "obs_id",
         "sql": {
@@ -392,7 +394,7 @@ SHOWCASES: list[dict] = [
                                "FROM region_pieces WHERE obs_id LIKE 'HERO-%' GROUP BY obs_id ORDER BY obs_id",
             "q3c": None,
         },
-        "notes": {"skycell": "Slower here: a composite's AREA is integrated over cells (~3 ms a footprint). It is the area the detectors actually saw.",
+        "notes": {
                   "pgsphere": "Area of the convex hull, not of the detectors.",
                   "pgsphere_pieces": "Overlapping beams are counted twice; INTERSECTION/MOC footprints are missing.",
                   "q3c": "Q3C has no region type."},
@@ -415,7 +417,7 @@ SHOWCASES: list[dict] = [
             "q3c": "SELECT count(*) AS sources_exact FROM sources\n"
                    "WHERE q3c_radial_query(ra, dec, 266.4, -29.2, 3)",
         },
-        "notes": {"skycell": "An estimate from the statistics (README: within ~3–6% for regions holding >100k rows)."},
+        "notes": {"skycell": "An estimate from the planner's statistics, not a count: here within about 3% of the exact count (next showcase)."},
     },
     {
         "id": "count_exact",

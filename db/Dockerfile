@@ -2,7 +2,7 @@
 FROM postgres:18
 
 ARG SKYCELL_REPO=https://github.com/jesusjuansalgado/skycell.git
-ARG SKYCELL_REF=v0.59
+ARG SKYCELL_REF=v0.60
 
 # pgSphere and Q3C come pre-built from the PGDG apt repository the official image ships with;
 # skycell is compiled from source.
