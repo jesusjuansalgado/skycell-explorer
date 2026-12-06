@@ -43,6 +43,9 @@ FAST_BUDGET_MS = 200.0   # ... unless they add up to this first
 
 pool = ConnectionPool(
     DSN, min_size=1, max_size=6, open=False,
+    # Test a connection before handing it out, so a database restart costs a reconnect
+    # instead of failing the next query on each pooled connection.
+    check=ConnectionPool.check_connection,
     kwargs={"autocommit": True, **({"password": DB_PASSWORD} if DB_PASSWORD else {})},
 )
 
