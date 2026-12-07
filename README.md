@@ -9,6 +9,11 @@ row-by-row agreement. The sky shows:
 - the region the query asked for, drawn exactly as skycell's MOC cells, holes and gaps included;
 - what each engine returned. Rows another engine gets wrong are red (extra) or amber (missed).
 
+![A survey field less three bright-star masks: the query region on the sky, the three engines' timings and plans, and the matching rows](docs/images/masked-field.jpg)
+
+*A 0.6° survey field less three bright-star masks: one STC-S region for skycell. All three
+engines return the same 4,311 rows; pgSphere and Q3C need one predicate per mask.*
+
 ```
 db/        Postgres 18 + skycell v0.60 (built from source) + pgSphere 1.5 + Q3C 2.0
 backend/   FastAPI (uv): loaders, query runner, showcase queries, ADQL translation
@@ -53,6 +58,24 @@ They are grouped by theme:
 - **Composite search regions:** annulus, field less star masks, five ORed circles (skycell folds them into one region), MOC.
 - **Stored footprints:** which observations saw a source under a coronagraph mask, a field in a CCD gap, a circle across two mosaic beams, sources on an eight-detector camera, true exposed area.
 - **Statistics:** `skycell_count_estimate`, and the exact count it approximates.
+
+![pgSphere's convex hull of an eight-detector footprint returns the sources in the gaps between detectors, drawn in red](docs/images/detector-gaps.jpg)
+
+*Sources on an eight-detector, NIRCam-like footprint, showing pgSphere's answer. Its convex
+hull returns 131 sources that fall between the detectors (red). Per-detector rows get
+skycell's 545, at a cost; Q3C cannot read a stored footprint.*
+
+![The 1-arcsecond cross-match written with DISTANCE: skycell uses its index, pgSphere and Q3C compare every pair](docs/images/distance-xmatch.jpg)
+
+*The 1″ cross-match written as `DISTANCE(...) < r`. skycell plans it as a cone per target;
+pgSphere and Q3C compare every target with every source, a few hundred times slower here.*
+
+![An order-10 MOC used as the search region, its cells drawn on the sky](docs/images/moc.jpg)
+
+*A MOC as the search region. Its cells are ranges of skycell's own index; pgSphere's `smoc`
+gets the same rows from a sequential scan, and Q3C has no MOC type.*
+
+Timings in the images come from one laptop and vary from run to run.
 
 Each one says what pgSphere or Q3C must give up to answer it. The queries are in
 `backend/app/showcase.py`, and a new entry appears in the UI as it is. **Free ADQL** runs
