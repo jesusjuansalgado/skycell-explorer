@@ -22,7 +22,11 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .stats { display: flex; gap: 14px; align-items: center; color: var(--muted); }
 .stats i { font-style: normal; }
 
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 430px; }
+/* Side columns shrink with the window; the centre (sky + results) never drops below 420px:
+   below that the page scrolls sideways instead of squeezing the results to nothing. */
+main { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: clamp(190px, 17vw, 250px) minmax(420px, 1fr) clamp(320px, 30vw, 430px); }
+.app { overflow-x: auto; }
 
 /* sidebar */
 .sidebar { border-right: 1px solid var(--line); overflow-y: auto; background: var(--panel); padding-bottom: 10px; }
@@ -63,7 +67,9 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minma
 .sw.ring { border: 2px solid; background: transparent; border-radius: 50%; width: 9px; height: 9px; }
 
 /* results */
-.results { flex: 0 0 42%; min-height: 0; border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+/* Cards take their natural height and the rows keep at least 200px; when both do not fit,
+   the whole panel scrolls (the rows table also scrolls on its own). */
+.results { flex: 0 0 42%; min-height: 0; border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; overflow-y: auto; }
 .results.empty { display: flex; align-items: center; justify-content: center; }
 .cards { display: flex; gap: 8px; padding: 8px; overflow-x: auto; flex: 0 0 auto; }
 .card { flex: 1 1 0; min-width: 190px; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 7px; padding: 7px 9px; display: flex; flex-direction: column; gap: 4px; }
@@ -83,14 +89,14 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minma
 .node { font-family: ui-monospace, monospace; font-size: 10px; background: #0c1427; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; color: #a9b6da; }
 .node.sc { color: var(--sc); border-color: #1d5f61; } .node.seq { color: var(--bad); border-color: #5a2232; }
 .warnline { color: var(--warn); }
-.detail { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.small-tabs { padding: 4px 8px; gap: 6px; display: flex; align-items: center; }
-.table-wrap { overflow: auto; flex: 1; }
+.detail { flex: 1 0 200px; min-height: 200px; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.small-tabs { padding: 4px 8px; gap: 6px; display: flex; align-items: center; margin: 0; flex: 0 0 auto; }
+.table-wrap { overflow: auto; flex: 1; min-height: 0; }
 table { border-collapse: collapse; width: 100%; font-family: ui-monospace, monospace; font-size: 11.5px; }
 th { position: sticky; top: 0; background: #111a2e; text-align: left; color: var(--muted); font-weight: 500; }
 th, td { padding: 3px 10px; border-bottom: 1px solid #172038; white-space: nowrap; }
 .pad { padding: 6px 10px; }
-.plan { margin: 0; padding: 8px 12px; overflow: auto; flex: 1; font-size: 11.5px; color: #b9c6ec; white-space: pre; }
+.plan { margin: 0; padding: 8px 12px; overflow: auto; flex: 1; min-height: 0; font-size: 11.5px; color: #b9c6ec; white-space: pre; }
 .plan .hl { color: var(--sc); font-weight: 600; } .plan .seq { color: var(--bad); }
 
 /* query panel */
