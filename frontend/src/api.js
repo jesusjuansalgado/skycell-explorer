@@ -33,7 +33,8 @@ export const api = {
 
 // Engine colours and labels, shared by the sky view and the panels.
 export const ENGINE_STYLE = {
-  skycell: { label: 'skycell', color: '#2ee6c5' },
+  // skycell's results in magenta: the UI accent (teal) and the search region (blue) stay apart from them.
+  skycell: { label: 'skycell', color: '#f25cff' },
   pgsphere: { label: 'pgSphere', color: '#7aa2ff' },
   pgsphere_pieces: { label: 'pgSphere · pieces', color: '#b48cff' },
   q3c: { label: 'Q3C', color: '#ffb454' },

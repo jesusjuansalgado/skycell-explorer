@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { geoOrthographic, geoPath, geoCircle, geoArea } from 'd3-geo'
 import { geoMollweide } from 'd3-geo-projection'
-import { DIFF, REGION } from '../api'
+import { DIFF, REGION, ENGINE_STYLE } from '../api'
+
+const SC = ENGINE_STYLE.skycell.color
+const alpha = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`
 
 const RAD = Math.PI / 180
 
@@ -241,7 +244,7 @@ export default function SkyView({
         if (!mark || !visible(...r.centre)) continue
         octx.globalCompositeOperation = 'source-over'
         octx.beginPath(); r.fills.forEach((f) => opath(f))
-        octx.fillStyle = mark === 'match' ? 'rgba(46,230,197,0.30)' : mark === 'extra' ? 'rgba(255,84,104,0.32)' : 'rgba(255,209,102,0.30)'
+        octx.fillStyle = mark === 'match' ? alpha(SC, 0.30) : mark === 'extra' ? 'rgba(255,84,104,0.32)' : 'rgba(255,209,102,0.30)'
         octx.fill()
         if (r.holes.length) {
           octx.globalCompositeOperation = 'destination-out'
@@ -259,7 +262,7 @@ export default function SkyView({
           ctx.beginPath(); o.shapes.forEach((s) => path(s))
           ctx.setLineDash(o.role === 'sub' ? [4, 3] : o.role === 'clip' ? [1, 3] : [])
           ctx.strokeStyle = mark
-            ? (mark === 'match' ? '#2ee6c5' : mark === 'extra' ? DIFF.extra : DIFF.missing)
+            ? (mark === 'match' ? SC : mark === 'extra' ? DIFF.extra : DIFF.missing)
             : o.role === 'sub' ? 'rgba(255,120,140,0.55)' : 'rgba(170,185,230,0.55)'
           ctx.lineWidth = mark ? 1.6 : 0.9
           ctx.stroke()
