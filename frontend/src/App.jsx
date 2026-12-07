@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { api, cone as fetchCone, ENGINE_STYLE } from './api'
+import { api, cone as fetchCone, ENGINE_STYLE, REGION } from './api'
 import SkyView from './components/SkyView'
 import ShowcaseList from './components/ShowcaseList'
 import QueryPanel from './components/QueryPanel'
@@ -209,7 +209,7 @@ function Legend({ displayEngine, hasDiff }) {
   return (
     <div className="legend">
       <div><i className="sw" style={{ background: col }} /> {ENGINE_STYLE[displayEngine]?.label} result</div>
-      <div><i className="sw" style={{ background: 'rgba(46,230,197,0.35)', border: '1px solid #2ee6c5' }} /> query region (exact, as skycell MOC cells)</div>
+      <div><i className="sw" style={{ background: REGION.swatch, border: `1px solid ${REGION.line}` }} /> query region (exact, as skycell MOC cells)</div>
       <div><i className="sw dash" style={{ borderColor: '#ff6b81' }} /> subtracted (mask / hole)</div>
       {hasDiff && <>
         <div><i className="sw" style={{ background: '#ff5468' }} /> returned, but not by skycell</div>

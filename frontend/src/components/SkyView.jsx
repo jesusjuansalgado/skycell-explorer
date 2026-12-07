@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { geoOrthographic, geoPath, geoCircle, geoArea } from 'd3-geo'
 import { geoMollweide } from 'd3-geo-projection'
-import { DIFF } from '../api'
+import { DIFF, REGION } from '../api'
 
 const RAD = Math.PI / 180
 
@@ -280,11 +280,11 @@ export default function SkyView({
     const ov = overlayGeo.current
     if (layers.constraint && ov) {
       ctx.beginPath(); ov.fills.forEach((f) => path(f))
-      ctx.fillStyle = 'rgba(46,230,197,0.13)'; ctx.fill()
+      ctx.fillStyle = REGION.fill; ctx.fill()
       for (const o of ov.outlines) {
         ctx.beginPath(); o.shapes.forEach((s) => path(s))
         ctx.setLineDash(o.role === 'sub' ? [5, 4] : o.role === 'clip' ? [1, 3] : [])
-        ctx.strokeStyle = o.role === 'sub' ? '#ff6b81' : o.role === 'clip' ? '#ffd166' : '#2ee6c5'
+        ctx.strokeStyle = o.role === 'sub' ? '#ff6b81' : o.role === 'clip' ? '#ffd166' : REGION.line
         ctx.lineWidth = 1.6; ctx.stroke()
       }
       ctx.setLineDash([])

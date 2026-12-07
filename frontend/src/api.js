@@ -41,5 +41,7 @@ export const ENGINE_STYLE = {
 }
 
 export const DIFF = { extra: '#ff5468', missing: '#ffd166' }
+// The query's search region: its own blue, apart from the engines' result colours.
+export const REGION = { line: '#38a3ff', fill: 'rgba(56,163,255,0.16)', swatch: 'rgba(56,163,255,0.4)' }
 
 export const cone = (ra, dec, r) => call(`/sky/cone?ra=${ra}&dec=${dec}&r=${r}`)
